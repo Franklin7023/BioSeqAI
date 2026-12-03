@@ -39,8 +39,9 @@ jobs:
       - name: Check production container
         run: |
           docker build --tag bioseqai-ci .
-          docker run --rm --detach --name bioseqai-ci -p 127.0.0.1:18000:10000 bioseqai-ci
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18000/api/v1/health
+          docker run --detach --name bioseqai-ci -p 127.0.0.1:18000:10000 bioseqai-ci
+          curl --retry 15 --retry-all-errors --retry-delay 1 --max-time 4 -fsS \
+            http://127.0.0.1:18000/api/v1/health | grep -q '"status":"ok"'
           curl -fsS http://127.0.0.1:18000/results | grep -q 'BioSeqAI'
           curl -fsS -H 'Content-Type: application/json' -d '{"text":"ATGGCATAA"}' \
             http://127.0.0.1:18000/api/v1/sequences/analyze | grep -q '"length":9'
