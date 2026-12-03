@@ -1,0 +1,33 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node and frontend builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local datasets and model artifacts
+/data/
+/models/
+/artifacts/
+/ml/data/
+/ml/checkpoints/
+*.pt
+*.pth
+*.safetensors
+
+# Local editor and test artifacts
+.vscode/
+.playwright-cli/
+*.log

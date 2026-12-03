@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bioseqai-backend"
+dynamic = ["version"]
+requires-python = ">=3.12"
+dependencies = [
+    "biopython>=1.88,<2",
+    "fastapi>=0.165,<1",
+    "pydantic-settings>=2.7,<3",
+    "python-multipart>=0.0.20,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+promoter = [
+    "torch>=2.6,<3",
+    "transformers==4.51.3",
+    "tokenizers>=0.21,<0.22",
+]
+splice = [
+    "numpy>=1.24,<3",
+    "torch>=2.6,<3",
+]
+dev = [
+    "httpx2>=2.17,<3",
+    "pytest>=8.3,<10",
+    "ruff>=0.11,<1",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "app.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

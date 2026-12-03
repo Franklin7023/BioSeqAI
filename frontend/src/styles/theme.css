@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light;
+  --color-canvas: #e8eef6;
+  --color-glow: #c4ddf5;
+  --color-sidebar: #edf2f8;
+  --color-surface: #f9fbfe;
+  --color-surface-secondary: #edf3fa;
+  --color-ink: #172743;
+  --color-muted: #4c5e78;
+  --color-border: #cbd8e8;
+  --color-focus: #315d9c;
+  --color-success: #17664e;
+  --color-alert: #983b2d;
+  --color-brand: #8b366c;
+  --color-brand-background: #f3e9f5;
+  --panel-radius: 1rem;
+  --control-radius: 0.625rem;
+  --panel-shadow: 0 1rem 2rem -1.5rem #28477466;
+  --font-ui: Inter, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}

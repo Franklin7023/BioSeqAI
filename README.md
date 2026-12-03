@@ -1,2 +1,139 @@
 # BioSeqAI
 DNA/RNA Sequence Analysis and Functional Prediction Platform
+
+BioSeqAI 是面向 DNA / RNA 序列的科研分析工作台。当前版本支持粘贴序列、批量导入 FASTA、逐条校验、基础统计、ORF 识别，以及人类 GRCh38 启动子窗口分类和剪接位点预测。
+
+| 功能 | 运行条件 |
+| --- | --- |
+| FASTA 导入、序列校验、基础统计、ORF、序列可视化 | 基础前后端环境 |
+| GENA-LM 启动子窗口分类 | [可选权重、参考数据和安装步骤](docs/promoter.md) |
+| OpenSpliceAI 供体与受体预测 | [可选权重、参考数据和安装步骤](docs/splicing.md) |
+
+<img src="docs/screenshots/sequence-analysis.jpg" alt="BioSeqAI 实际运行的序列分析工作台" width="950">
+
+[统一序列轨道截图](docs/screenshots/feature-browser.jpg) · [测试报告](docs/stage-8-testing.md) · [部署说明](docs/deployment.md)
+
+## 环境要求
+
+- Python 3.12 或以上
+- 推荐 Node.js 24 或以上。也支持 Node.js 20.19+ 的 20.x 和 22.13+ 的 22.x
+- npm
+
+## Windows 本地启动
+
+克隆仓库后，在项目根目录安装依赖。
+
+```powershell
+git clone https://github.com/Franklin7023/BioSeqAI.git
+Set-Location BioSeqAI
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
+npm.cmd --prefix frontend ci
+```
+
+在第一个终端启动 FastAPI。
+
+```powershell
+& .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload --reload-dir backend
+```
+
+在第二个终端启动 Vite。
+
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+浏览器打开 [BioSeqAI 首页](http://127.0.0.1:5173/)，首页的「服务连接」会显示后端检查结果。后端还提供 [健康检查](http://127.0.0.1:8000/api/v1/health) 和 [OpenAPI 文档](http://127.0.0.1:8000/docs)。
+
+## 可选配置
+
+默认配置可以直接启动。需要修改时，把根目录的 `.env.example` 复制成 `.env`。
+
+| 变量 | 用途 |
+| --- | --- |
+| `BIOSEQAI_LOG_LEVEL` | 后端应用日志级别，默认 `INFO` |
+| `BIOSEQAI_CORS_ORIGINS` | 浏览器可直接调用后端的来源，使用 JSON 数组 |
+| `BIOSEQAI_DEV_BACKEND_URL` | Vite 本地代理的目标地址 |
+| `BIOSEQAI_SEQUENCE_MAX_REQUEST_BYTES` | 单次请求大小，默认 2 MiB，计入 JSON 或上传表单的编码开销 |
+| `BIOSEQAI_SEQUENCE_MAX_RECORDS` | 每批最多记录数，默认 100 |
+| `BIOSEQAI_SEQUENCE_MAX_LENGTH` | 每条记录去除空白后的长度上限，默认 100,000 nt |
+| `BIOSEQAI_PROMOTER_MODEL_DIR` | 可选的启动子模型目录，默认 `models/gena-promoter-d5f153f` |
+| `BIOSEQAI_PROMOTER_REFERENCE_DIR` | 启动子和剪接模型共用的可选 UCSC hg38 染色体 FASTA 目录，默认 `data/promoter/reference` |
+| `BIOSEQAI_SPLICE_MODEL_DIR` | 可选的 OpenSpliceAI 权重目录，默认 `models/openspliceai-mane-10000` |
+| `BIOSEQAI_FRONTEND_DIST_DIR` | 可选的 Vite 生产构建目录，用于由 FastAPI 同源提供前端 |
+| `VITE_API_BASE_URL` | 前端 API 基址，默认 `/api/v1`。分域部署时使用带版本路径的后端绝对地址，并配置 CORS |
+
+## 序列分析
+
+打开「序列分析」，粘贴一条纯序列或一段带标题的多记录 FASTA，也可以选择或拖入一个 UTF-8 或 ASCII 编码的 FASTA 文件。每条 FASTA 记录以 `>` 标题行开始。校验结果中的有效记录可以逐条切换，错误记录会显示修正提示。
+
+- 去除常见 ASCII 空白并统一转成大写。非法字符位置从 1 开始，按去除空白的序列计算。
+- 支持 IUPAC 歧义符号。单独统计未知碱基 `N` 和其他歧义符号。单条序列混用 `T` 与 `U` 会触发校验错误；两者都没有时，用户可以为当前记录指定 DNA 或 RNA。
+- 各字符的比例以全长为分母。GC 和 AT/AU 含量以明确碱基为分母。没有明确碱基时，含量显示为「不可计算」。
+- 原始序列和分析结果随当前浏览器会话保存在页面内存中，刷新页面会清空当前结果。
+
+## ORF 识别
+
+导入序列并确认类型后，在「功能识别」中选择记录，再点击「开始识别 ORF」。DNA 扫描正反各三框，RNA 扫描三个正向框。结果按核苷酸长度降序排列，相同长度按原序列起点、阅读框排序。
+
+- 使用标准遗传密码。DNA 的起始密码子为 `ATG`，终止密码子为 `TAA`、`TAG`、`TGA`，RNA 使用对应的 `AUG`、`UAA`、`UAG`、`UGA`。
+- 同一阅读框内，每个明确起始密码子与其后的第一个明确终止密码子配对。多个起始点可以共用同一个终止点。可能是终止密码子的歧义密码子会中断当前候选。其余歧义密码子若能唯一翻译就输出该氨基酸，否则输出 `X`。
+- 表格使用原序列的 1 基闭区间。起始列是区间左端，负链从较大坐标向较小坐标读取。长度包含终止密码子，氨基酸序列省略终止符。ORF 代表潜在编码区。
+
+## DNA 启动子识别
+
+在「功能识别」中选择「DNA 启动子识别」。本地配置权重和参考序列后，可以用 GENA-LM 对人类 GRCh38 的 300 bp 窗口做分类。页面显示候选窗口坐标、链向、参考 DNA 和模型分数。安装方式、数据许可与实测记录见 [启动子模型说明](docs/promoter.md)。
+
+## 剪接位点预测
+
+在「功能识别 → 剪接位点预测」可对人类 GRCh38 的 DNA 或保留内含子的前体 RNA 窗口标记 5′ 供体和 3′ 受体。配置、坐标和评估记录见 [剪接位点模型说明](docs/splicing.md)。
+
+## 结果可视化
+
+导入序列或得到任一模型预测后，打开「结果可视化」，也可以从分析结果选择「在序列视图查看」。图例可筛选启动子窗口、5′ 供体、3′ 受体和 ORF。悬停、聚焦或选择标记可查看坐标、链向、模型分数或阅读框。通过每屏长度、滑块、上一段／下一段及序列位置跳转浏览长序列。
+
+参考窗口按染色体、坐标和重叠序列对齐。负链按所选链的 5′ → 3′ 方向显示，详情同时给出 1 基序列位置和基因组位置。仅有部分落在当前序列的特征保留完整基因组坐标。导入的普通 FASTA 按自身序列坐标浏览。ORF 使用原有分页接口，可按需载入更多标记。本页与分析页在同一浏览器会话内共享结果，刷新后需重新导入或运行分析。
+
+使用已配置的 `chr7` 验证四类轨道时，先预测正链启动子窗口（起始位置 `290001`），再预测正链剪接区间 `289900–291488`。从剪接结果打开序列视图，点「识别当前序列 ORF」，将每屏长度调到 `1200 nt` 即可查看同一区间的标记。
+
+## 接口约定
+
+`GET /api/v1/health` 返回服务名、状态和版本。成功响应使用 `{"data": {...}}`。常见 HTTP 错误、请求校验错误和服务异常使用 `{"error": {"code": "...", "message": "..."}}`，并保留对应的 HTTP 状态码。
+
+| 接口 | 输入 |
+| --- | --- |
+| `POST /api/v1/sequences/analyze` | JSON，例如 `{"text":"ACGTTNNRY"}`。可以用 `molecule` 指定 `DNA` 或 `RNA` |
+| `POST /api/v1/sequences/analyze-fasta` | `multipart/form-data`，文件字段为 `file` |
+| `POST /api/v1/sequences/orfs` | JSON，例如 `{"sequence":"ATGGCATAA","molecule":"DNA"}`。可选 `offset`，默认 0 |
+| `GET /api/v1/promoters/status` | 返回本地模型与参考数据的配置情况 |
+| `POST /api/v1/promoters/predict` | JSON，例如 `{"chromosome":"chr22","start":16821625,"strand":"-"}`。可选 `sequence`，用于核对参考序列 |
+| `GET /api/v1/splicing/status` | 返回剪接模型状态和已配置染色体 |
+| `POST /api/v1/splicing/predict` | JSON，例如 `{"chromosome":"chr7","start":290169,"end":291488,"strand":"+"}`。可选 `molecule` 与 `sequence` |
+
+序列接口成功响应中的 `records` 按输入顺序排列。每条记录的 `status` 为 `valid` 或 `invalid`。有效记录包含标准化序列和 `statistics`，其中 `*_fraction` 使用 0 到 1 的比例。无效记录包含逐条错误。整批格式错误返回 422，超出请求大小限制返回 413。
+
+ORF 接口返回 `offset`、`limit`、`total` 及本页 `orfs`，每页最多 25 个。ORF 的 `start` 和 `end` 使用标准化原序列的 0 基半开区间。若长度为 `L` 的反向互补序列上命中 `[s,e)`，则返回原序列的 `[L-e,L-s)`。`frame` 的正负表示链向，绝对值表示从该方向序列起点算起的阅读框。
+
+## 源码与测试
+
+六项功能的联调、浏览器兼容性、修复记录和长序列耗时见[阶段 8 测试报告](docs/stage-8-testing.md)。
+
+- `frontend/src/pages` 包含页面，`components` 包含导航和共用组件，`api` 负责 HTTP 请求与响应读取。
+- `frontend/src/styles/theme.css` 集中管理主题颜色、字体、圆角与阴影，`app.css` 管理布局和基础组件样式。
+- `frontend/src/features/sequence-analysis` 包含校验记录列表和统计组件。
+- `backend/app/api` 包含 REST 路由和响应模型，`backend/app/sequences` 包含序列解析、校验和统计，`backend/tests` 包含算法和接口测试。
+
+```powershell
+& .\.venv\Scripts\python.exe -m pytest backend
+& .\.venv\Scripts\python.exe -m ruff check backend
+& .\.venv\Scripts\python.exe -m ruff format --check backend
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+```
+
+## 部署与许可
+
+可在 [Docker 或 Render](docs/deployment.md) 部署前端和 API。基础镜像运行序列分析、ORF 和序列可视化，两个模型需要按各自文档配置。
+
+项目原创源码使用 [MIT License](LICENSE)。第三方组件、可选模型权重与参考数据的条款见 [第三方声明](docs/third-party.md)。

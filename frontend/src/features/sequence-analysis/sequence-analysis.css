@@ -1,0 +1,208 @@
+.sequence-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.sequence-wrap {
+  overflow-wrap: anywhere;
+}
+
+.sequence-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sequence-mode button {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  border-bottom: 2px solid transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.sequence-mode button[aria-pressed="true"] {
+  border-color: var(--color-focus);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.sequence-text {
+  width: 100%;
+  min-height: 10rem;
+  resize: vertical;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.sequence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sequence-mode button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.sequence-drop {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface-secondary);
+}
+
+.sequence-alert,
+.record-errors,
+.record-invalid {
+  color: var(--color-alert);
+}
+
+.sequence-alert {
+  padding: 0.5rem 0.625rem;
+  border-inline-start: 3px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.sequence-records {
+  max-height: 27rem;
+  overflow: auto;
+  padding: 0 0.25rem;
+}
+
+.sequence-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.record-button[aria-pressed="true"] {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-focus);
+}
+
+.record-errors {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.record-invalid {
+  padding-block-start: 0.15rem;
+  font-size: 0.875rem;
+}
+
+.sequence-section-title {
+  font-size: 1.3rem;
+  font-weight: 660;
+}
+
+.molecule-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sequence-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sequence-metric dt,
+.sequence-metric .metric-note {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.sequence-metric dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.sequence-metric .metric-note {
+  font-weight: 400;
+}
+.sequence-metric,
+.composition-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.composition-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.composition-table th,
+.composition-table td {
+  padding: 0.45rem 0.65rem 0.45rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.composition-table thead {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.composition-table th:first-child,
+.composition-table td:nth-child(2) {
+  width: 5.5rem;
+}
+.composition-table td:last-child {
+  padding-inline-end: 0;
+}
+
+.composition-value {
+  display: grid;
+  grid-template-columns: minmax(1rem, 1fr) 7ch;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.composition-value span {
+  text-align: right;
+}
+
+.composition-track {
+  height: 0.55rem;
+  background: var(--color-surface-secondary);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.composition-bar {
+  height: 100%;
+  background: var(--color-focus);
+}
+.composition-basis {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 960px) {
+  .sequence-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 730px) {
+  .sequence-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .composition-table th:first-child,
+  .composition-table td:nth-child(2) {
+    width: auto;
+  }
+}

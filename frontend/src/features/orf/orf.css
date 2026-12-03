@@ -1,0 +1,58 @@
+.orf-select {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+}
+
+.orf-record-name,
+.orf-protein {
+  overflow-wrap: anywhere;
+}
+.orf-error {
+  color: var(--color-alert);
+}
+
+.orf-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.orf-table {
+  width: 100%;
+  min-width: 39rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.orf-table th,
+.orf-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.orf-table th {
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+.orf-table td:last-child {
+  min-width: 8rem;
+}
+.orf-protein {
+  display: block;
+  max-width: 38ch;
+}
+.orf-table summary {
+  cursor: pointer;
+}
+
+.orf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

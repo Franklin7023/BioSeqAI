@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: bioseqai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass

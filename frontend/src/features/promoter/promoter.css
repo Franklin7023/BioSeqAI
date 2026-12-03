@@ -1,0 +1,63 @@
+.promoter-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.promoter-fields label {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.promoter-fields :is(input, select, textarea) {
+  min-height: 2.75rem;
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+}
+
+.promoter-input {
+  grid-column: 1 / -1;
+}
+
+.promoter-input textarea,
+.promoter-window code {
+  font-family: ui-monospace, monospace;
+}
+
+@media (max-width: 640px) {
+  .promoter-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.promoter-error {
+  color: var(--color-alert);
+}
+
+.promoter-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.promoter-window {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface-secondary);
+}
+
+.promoter-window.is-candidate {
+  border-color: var(--color-brand);
+  background: var(--color-brand-background);
+}
+
+.promoter-window code {
+  overflow-wrap: anywhere;
+  letter-spacing: 0.06em;
+  line-height: 1.55;
+}

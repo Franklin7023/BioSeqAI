@@ -1,0 +1,84 @@
+.splice-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+}
+
+.splice-fields label {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.splice-fields :is(input, select, textarea) {
+  min-height: 2.75rem;
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+}
+
+.splice-sequence-field {
+  grid-column: 1 / -1;
+}
+
+.splice-error {
+  color: var(--color-alert);
+}
+
+.splice-legend {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--control-radius);
+}
+
+.splice-donor {
+  background: #d7e8ff;
+  color: #153a78;
+  font-weight: 700;
+}
+
+.splice-acceptor {
+  background: #d3f0e4;
+  color: #104d39;
+  font-weight: 700;
+}
+
+.splice-sequence {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  font-family: ui-monospace, monospace;
+}
+
+.splice-sequence-row {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  line-height: 1.65;
+}
+
+.splice-sequence-row > span {
+  min-width: 4ch;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.splice-table {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.splice-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.splice-table :is(td, th) {
+  min-width: 7rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
