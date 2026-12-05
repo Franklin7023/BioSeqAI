@@ -1,10 +1,11 @@
 import { PageHeading } from "../components/page-heading";
+import "./about.css";
 
 export function About() {
   return (
-    <div className="grid gap-6">
-      <PageHeading title="关于 BioSeqAI" description="面向 DNA / RNA 序列的科研分析工作台。" />
-      <section className="panel grid gap-3" aria-labelledby="architecture-heading">
+    <div className="about-page grid gap-6">
+      <PageHeading title="关于 BioSeqAI" description="BioSeqAI 1.1 · DNA / RNA 序列分析、功能预测与序列工具箱。" />
+      <section className="about-architecture panel grid gap-3" aria-labelledby="architecture-heading">
         <h2 id="architecture-heading">技术架构</h2>
         <dl className="project-details">
           <dt>前端</dt>

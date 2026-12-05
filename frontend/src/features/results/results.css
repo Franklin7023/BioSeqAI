@@ -160,6 +160,228 @@
   transform: translateX(-100%);
 }
 
+.window-composition {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+  margin-block: 0.6rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.composition-settings,
+.composition-settings label,
+.composition-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+
+.composition-settings label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.composition-settings input {
+  width: 6.5rem;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.window-track > .track-label small {
+  display: block;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.composition-gcFraction { --curve-color: #286c93; }
+.composition-unknownFraction { --curve-color: #94527c; }
+
+.composition-plot {
+  position: relative;
+  min-width: 0;
+  min-height: 4rem;
+  color: var(--curve-color);
+  background: var(--color-surface-secondary);
+  border-radius: 0.35rem;
+}
+
+.composition-plot svg {
+  display: block;
+  width: 100%;
+  height: 4rem;
+}
+
+.composition-gridline {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.composition-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.composition-dot { fill: currentColor; }
+
+.composition-guide {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.composition-hit-area {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: crosshair;
+}
+
+.composition-empty {
+  padding: 0.7rem;
+  font-size: 0.85rem;
+}
+
+.composition-detail {
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-sequence span.base-window {
+  background: #d9edf8;
+}
+
+.results-sequence .base-window {
+  text-decoration: underline #286c93;
+  text-underline-offset: 0.18em;
+}
+
+.result-helix {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+}
+
+.result-helix-header,
+.result-helix-tools,
+.result-helix-strands,
+.result-helix-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+}
+
+.result-helix-header {
+  justify-content: space-between;
+}
+
+.result-helix-header h3 {
+  margin-bottom: 0.2rem;
+  font-weight: 700;
+}
+
+.result-helix-tools {
+  gap: 0.3rem;
+}
+
+.result-helix-tools .button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.3rem;
+}
+
+.result-helix-toggle[aria-expanded="true"] {
+  border-color: var(--color-focus);
+}
+
+.result-helix-stage {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--control-radius);
+  background:
+    radial-gradient(ellipse at 22% 32%, #e4effc 0, transparent 62%),
+    radial-gradient(ellipse at 87% 9%, #efe6f6 0, transparent 56%),
+    var(--color-surface-secondary);
+}
+
+.result-helix-stage canvas {
+  display: block;
+  width: 100%;
+  height: clamp(11rem, 26vw, 17rem);
+  cursor: grab;
+  touch-action: none;
+}
+
+.result-helix-stage canvas:active {
+  cursor: grabbing;
+}
+
+.result-helix-stage canvas:focus-visible {
+  outline-offset: -3px;
+}
+
+.result-helix-strands {
+  justify-content: space-between;
+  padding: 0 0.75rem 0.55rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.result-helix-strands span::before {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.18rem;
+  margin-right: 0.35rem;
+  border-radius: 1rem;
+  background: #357ac0;
+  vertical-align: middle;
+  content: "";
+}
+
+.result-helix-strands span + span::before {
+  background: #9d5da8;
+}
+
+.result-helix-readout {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-helix-position input,
+.result-helix-position select {
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: 100%;
+  accent-color: var(--color-focus);
+}
+
+.track-helix-cursor {
+  position: absolute;
+  bottom: 0;
+  height: 0.55rem;
+  border-left: 3px solid var(--color-focus);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.results-sequence .base-helix-cursor {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+  border-radius: 0.15rem;
+}
+
 .track-region {
   min-width: 0;
   display: grid;

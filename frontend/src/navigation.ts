@@ -4,6 +4,7 @@ import {
   Info,
   LayoutDashboard,
   ScanLine,
+  Wrench,
 } from "lucide-react";
 
 export const home = { path: "/", label: "首页", icon: LayoutDashboard };
@@ -34,5 +35,12 @@ export function resultsUrl(source: string) {
 }
 
 export const about = { path: "/about", label: "关于项目", icon: Info };
-export const workspaces = [sequence, features, results];
+export const toolkit = {
+  path: "/toolkit",
+  label: "序列工具箱",
+  icon: Wrench,
+  summary: "反向互补、转录与翻译、密码子统计。",
+};
+
+export const workspaces = [sequence, features, toolkit, results];
 export const navigation = [home, ...workspaces, about];

@@ -10,12 +10,13 @@ import {
   type ReferenceResult,
 } from "./features/results/annotations";
 import type { SequenceSession } from "./features/sequence-analysis/session";
-import { about, features, results, sequence } from "./navigation";
+import { about, features, results, sequence, toolkit } from "./navigation";
 import { About } from "./pages/about";
 import { Dashboard } from "./pages/dashboard";
 import { Features } from "./pages/features";
 import { Results } from "./pages/results";
 import { SequenceAnalysis } from "./pages/sequence-analysis";
+import { Toolkit } from "./pages/toolkit";
 
 export function App() {
   const [session, setSession] = useState<SequenceSession | null>(null);
@@ -41,6 +42,24 @@ export function App() {
     });
   }
 
+  function saveDirectOrfs(record: ValidSequence, page: OrfPage) {
+    const index = (session?.batch.records.at(-1)?.index ?? 0) + 1;
+    const saved = { ...record, index };
+    setSession((current) => ({
+      batch: {
+        input_format: current?.batch.input_format ?? "plain",
+        records: [...(current?.batch.records ?? []), saved],
+      },
+      source: current ? "会话序列" : "ORF 直接输入",
+      selectedIndex: index,
+      orfRuns: {
+        ...current?.orfRuns,
+        [index]: { record: saved, pages: { [page.offset]: page } },
+      },
+    }));
+    return saved;
+  }
+
   return (
     <Routes>
       <Route element={<AppShell />}>
@@ -57,6 +76,7 @@ export function App() {
             <Features
               session={session}
               onOrfs={saveImportedOrfs}
+              onDirectOrfs={saveDirectOrfs}
               onReference={(value) =>
                 setReferenceResults((current) => storeReference(current, value))
               }
@@ -85,6 +105,7 @@ export function App() {
             />
           }
         />
+        <Route path={toolkit.path} element={<Toolkit />} />
         <Route path={about.path} element={<About />} />
         <Route
           path="*"

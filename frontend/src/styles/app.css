@@ -19,36 +19,122 @@ body {
   display: grid;
   grid-template-columns: minmax(10.5rem, 13rem) minmax(0, 1fr);
   min-height: 100dvh;
+  isolation: isolate;
+}
+
+.gradient-waves,
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gradient-waves {
+  z-index: -2;
+  opacity: 0.68;
+}
+
+.dot-grid {
+  --grid-spacing: 23px;
+  --grid-dot: #42689d44;
+  z-index: -1;
+  background-image: radial-gradient(circle at center, var(--grid-dot) 1.45px, transparent 1.85px);
+  background-size: var(--grid-spacing) var(--grid-spacing);
+}
+
+.dot-grid[data-rendered] {
+  background-image: none;
+}
+
+.app-main {
+  isolation: isolate;
+}
+
+.app-main[data-page="/about"] {
+  --dna-opacity: 1;
+}
+
+.dna-backdrop {
+  position: fixed;
+  z-index: -1;
+  inset-block-start: clamp(3.75rem, 11vh, 5.5rem);
+  inset-inline-end: clamp(1rem, 3vw, 3.5rem);
+  width: min(54vw, 46rem);
+  height: clamp(20rem, calc(100dvh - 5.5rem), 35rem);
+  opacity: var(--dna-opacity, 0.72);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 68% 32%, #55b8f323, transparent 46%),
+    radial-gradient(ellipse at 43% 63%, #da83ca1f, transparent 47%);
+}
+
+.dna-backdrop-control {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dna-backdrop-control:hover {
+  color: var(--color-focus);
+  background: var(--color-surface);
 }
 
 .sidebar {
   padding: 1.5rem 0.875rem;
-  background: var(--color-sidebar);
+  background: color-mix(in srgb, var(--color-sidebar) 65%, transparent);
   border-right: 1px solid var(--color-border);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  width: fit-content;
-  gap: 0.625rem;
-  margin-inline: 0.25rem;
-  font-size: 1.1875rem;
-  font-weight: 720;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.875rem;
 }
 
-.brand-mark, .workspace-icon {
+.brand-wordmark {
+  display: block;
+  width: 100%;
+  max-width: 10.25rem;
+  height: auto;
+  filter: drop-shadow(0 0 0.26rem #dc6dde74);
+  transition: filter 220ms ease;
+}
+
+.brand-wordmark-rim { stroke: #cd65cb; }
+
+.brand-wordmark-glow {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.brand-wordmark:hover .brand-wordmark-glow { opacity: 1; }
+
+.brand:is(:hover, :focus-visible) .brand-wordmark {
+  filter: drop-shadow(0 0 0.48rem #e49fff96);
+}
+
+.workspace-icon {
   display: grid;
   place-items: center;
   flex: none;
   width: 2.125rem;
   height: 2.125rem;
   border-radius: var(--control-radius);
-}
-
-.brand-mark {
-  background: var(--color-brand-background);
-  color: var(--color-brand);
 }
 
 .sidebar-nav {
@@ -119,7 +205,7 @@ body {
 .panel {
   min-width: 0;
   padding: clamp(1rem, 3vw, 1.5rem);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
   border: 1px solid var(--color-border);
   border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow);
@@ -208,8 +294,29 @@ body {
   .dashboard-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark { transition: none; }
+  .brand-wordmark-glow { display: none; }
+}
+
+@media (forced-colors: active) {
+  .brand-wordmark use { stroke: LinkText; }
+  .brand-wordmark-glow { display: none; }
+}
+
 @media (max-width: 640px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .dna-backdrop {
+    inset-block: auto 1rem;
+    inset-inline-end: 0.5rem;
+    width: min(87vw, 27rem);
+    height: clamp(16rem, 71vw, 23rem);
+    opacity: calc(var(--dna-opacity, 0.72) * 0.65);
+  }
+
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
 
   .sidebar {
     padding: 0.875rem 1rem;
@@ -217,8 +324,14 @@ body {
     border-bottom: 1px solid var(--color-border);
   }
 
+  .brand {
+    width: 10.45rem;
+    min-height: 3.375rem;
+    padding-inline: 0.75rem;
+  }
+
   .sidebar-nav {
     grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-    margin-top: 0.75rem;
+    margin-top: 0.875rem;
   }
 }

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-FRONTEND_ROUTES = ("/", "/sequence", "/features", "/results", "/about")
+FRONTEND_ROUTES = ("/", "/sequence", "/features", "/toolkit", "/results", "/about")
 
 
 def mount_frontend(app: FastAPI, dist: Path) -> None:

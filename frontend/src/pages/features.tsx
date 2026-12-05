@@ -7,13 +7,14 @@ import { PromoterAnalysis } from "../features/promoter/promoter-analysis";
 import type { ReferenceResult } from "../features/results/annotations";
 import type { SequenceSession } from "../features/sequence-analysis/session";
 import { SpliceAnalysis } from "../features/splicing/splice-analysis";
-import { features, sequence } from "../navigation";
+import { features } from "../navigation";
 import "../features/orf/orf.css";
 
 type FeaturesProps = {
   session: SequenceSession | null;
   onSelect: (index: number) => void;
   onOrfs: (record: ValidSequence, page: OrfPage) => void;
+  onDirectOrfs: (record: ValidSequence, page: OrfPage) => ValidSequence;
   onReference: (result: ReferenceResult) => void;
 };
 
@@ -21,6 +22,7 @@ export function Features({
   session,
   onSelect,
   onOrfs,
+  onDirectOrfs,
   onReference,
 }: FeaturesProps) {
   const [searchParams] = useSearchParams();
@@ -92,20 +94,12 @@ export function Features({
         <PromoterAnalysis record={active} onResult={onReference} />
       ) : spliceSelected ? (
         <SpliceAnalysis record={active} onResult={onReference} />
-      ) : active ? (
-        <OrfAnalysis
-          key={active.index}
-          record={active}
-          onResult={(page) => onOrfs(active, page)}
-        />
       ) : (
-        <section className="panel grid gap-3">
-          <h2>尚无可分析的序列</h2>
-          <p className="secondary-text">先导入并校验一条 DNA 或 RNA 序列。</p>
-          <Link to={sequence.path} className="button button-secondary">
-            导入序列
-          </Link>
-        </section>
+        <OrfAnalysis
+          record={active}
+          onResult={onOrfs}
+          onDirectResult={onDirectOrfs}
+        />
       )}
     </div>
   );

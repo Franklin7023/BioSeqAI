@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   featureKinds,
   featureLabels,
@@ -5,6 +6,7 @@ import {
   type FeatureKind,
   type SequenceFeature,
 } from "./annotations";
+import type { CompositionWindow } from "./window-composition";
 
 const laneLimit = 4;
 type Lane = { end: number; items: SequenceFeature[] };
@@ -71,14 +73,18 @@ export function SequenceTracks({
   features,
   enabled,
   activeId,
+  cursor,
   onHover,
   onSelect,
+  children,
 }: {
   start: number;
   end: number;
   length: number;
   features: SequenceFeature[];
   enabled: FeatureKind[];
+  cursor: number | null;
+  children?: ReactNode;
 } & TrackInteractions) {
   const width = end - start;
   const ticks = Array.from(
@@ -106,8 +112,14 @@ export function SequenceTracks({
               {(start + tick + 1).toLocaleString("zh-CN")}
             </span>
           ))}
+          {cursor !== null && cursor >= start && cursor < end && (
+            <i className="track-helix-cursor"
+              style={{ left: `${100 * (cursor - start + 0.5) / width}%` }}
+              aria-label={`3D 定位到序列位置 ${cursor + 1}`} />
+          )}
         </div>
       </div>
+      {children}
       {enabled.map((kind) => {
         const { lanes, hidden } = packTrack(
           features.filter((feature) => feature.kind === kind),
@@ -168,18 +180,35 @@ export function SequenceBases({
   end,
   features,
   focus,
+  windowRange,
+  cursor,
 }: {
   sequence: string;
   start: number;
   end: number;
   features: SequenceFeature[];
   focus?: SequenceFeature;
+  windowRange?: CompositionWindow | null;
+  cursor: number | null;
 }) {
   const marking = sequenceMarks(features, start, end);
   const bases = sequence.slice(start, end);
   const rows = bases.match(/.{1,60}/g) ?? [];
+  const sequenceRef = useRef<HTMLDivElement>(null);
+  const cursorRow = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const container = sequenceRef.current;
+    const row = cursorRow.current;
+    if (cursor === null || !container || !row) return;
+    const frame = container.getBoundingClientRect();
+    const target = row.getBoundingClientRect();
+    if (target.top < frame.top || target.bottom > frame.bottom) {
+      container.scrollTop += target.top - frame.top - container.clientHeight / 2 + target.height / 2;
+    }
+  }, [cursor, start]);
   return (
     <div
+      ref={sequenceRef}
       className="results-sequence"
       role="region"
       tabIndex={0}
@@ -188,7 +217,8 @@ export function SequenceBases({
       {rows.map((row, rowIndex) => {
         const rowOffset = rowIndex * 60;
         return (
-          <div className="results-base-row" key={rowIndex}>
+          <div className="results-base-row" key={rowIndex}
+            ref={cursor !== null && cursor >= start + rowOffset && cursor < start + rowOffset + row.length ? cursorRow : undefined}>
             <span className="results-base-index">
               {(start + rowOffset + 1).toLocaleString("zh-CN")}
             </span>
@@ -197,7 +227,14 @@ export function SequenceBases({
                 const relative = rowOffset + index;
                 const local = start + relative;
                 const marks = marking[relative];
-                if (!marks.length) return base;
+                const inWindow = windowRange && local >= windowRange.start && local < windowRange.end;
+                const atCursor = local === cursor;
+                const locationClass = `${inWindow ? " base-window" : ""}${atCursor ? " base-helix-cursor" : ""}`;
+                if (!marks.length) {
+                  return locationClass
+                    ? <span key={relative} className={locationClass.trim()}>{base}</span>
+                    : base;
+                }
                 const active =
                   focus && local >= focus.start && local < focus.end;
                 const activeKind =
@@ -205,7 +242,7 @@ export function SequenceBases({
                 return (
                   <mark
                     key={relative}
-                    className={`feature-${activeKind}${active ? " base-active" : ""}${marks.length > 1 ? " base-overlap" : ""}`}
+                    className={`feature-${activeKind}${active ? " base-active" : ""}${marks.length > 1 ? " base-overlap" : ""}${locationClass}`}
                     title={`${local + 1} · ${marks.map((kind) => featureLabels[kind]).join("、")}`}
                   >
                     {base}

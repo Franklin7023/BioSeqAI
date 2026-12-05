@@ -1,0 +1,14 @@
+.about-page .about-architecture {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 41%,
+    color-mix(in srgb, var(--color-surface) 33%, transparent) 78%,
+    color-mix(in srgb, var(--color-surface) 25%, transparent)
+  );
+}
+
+@media (max-width: 900px) {
+  .about-page .about-architecture {
+    background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  }
+}

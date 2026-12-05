@@ -27,6 +27,10 @@ coverage/
 *.pth
 *.safetensors
 
+# Local course experiments and reports
+/experiments/
+/BioSeqAI_*报告.md
+
 # Local editor and test artifacts
 .vscode/
 .playwright-cli/

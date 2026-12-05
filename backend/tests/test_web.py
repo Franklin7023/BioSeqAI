@@ -14,7 +14,7 @@ def test_frontend_bundle_and_api_share_an_origin(tmp_path):
     (assets / "app.js").write_text("export {};", encoding="utf-8")
 
     with TestClient(create_app(Settings(frontend_dist_dir=tmp_path))) as client:
-        for route in ("/", "/sequence", "/features", "/results", "/about"):
+        for route in ("/", "/sequence", "/features", "/toolkit", "/results", "/about"):
             response = client.get(route)
             assert response.status_code == 200
             assert response.text == html

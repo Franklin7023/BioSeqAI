@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { HealthStatus } from "./health-status";
 
 function healthyResponse() {
-  return Response.json({ data: { status: "ok", service: "BioSeqAI", version: "0.1.0" } });
+  return Response.json({ data: { status: "ok", service: "BioSeqAI", version: "1.1.0" } });
 }
 
 afterEach(() => {
@@ -18,7 +18,7 @@ test("checks the health endpoint and displays the backend version", async () => 
   render(<HealthStatus />);
 
   expect(screen.getByText("正在检查后端服务…")).toBeDefined();
-  expect(await screen.findByText("BioSeqAI API v0.1.0")).toBeDefined();
+  expect(await screen.findByText("BioSeqAI API v1.1.0")).toBeDefined();
   expect(fetchStub).toHaveBeenCalledWith("/api/v1/health", expect.objectContaining({
     cache: "no-store",
     signal: expect.any(AbortSignal),

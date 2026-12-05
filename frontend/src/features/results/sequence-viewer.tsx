@@ -1,3 +1,4 @@
+import { Dna } from "lucide-react";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   featureKinds,
@@ -8,7 +9,10 @@ import {
   type SequenceFeature,
   type SequenceSource,
 } from "./annotations";
+import { SequenceHelix } from "./sequence-helix";
 import { SequenceBases, SequenceTracks } from "./sequence-tracks";
+import type { CompositionWindow } from "./window-composition";
+import { WindowCompositionTracks } from "./window-composition-tracks";
 
 const zoomLevels = [60, 120, 300, 600, 1200];
 const percent = new Intl.NumberFormat("zh-CN", {
@@ -37,6 +41,10 @@ export function SequenceViewer({
   const [disabled, setDisabled] = useState<FeatureKind[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [compositionWindow, setCompositionWindow] = useState<CompositionWindow | null>(null);
+  const [helixOpen, setHelixOpen] = useState(false);
+  const [helixPosition, setHelixPosition] = useState<number | null>(null);
+  const [helixBase, setHelixBase] = useState<number | null>(null);
   const length = source.sequence.length;
   const width = Math.min(length, zoom);
   const lastStart = length - width;
@@ -55,6 +63,10 @@ export function SequenceViewer({
   const focus = features.find(
     (item) => item.id === (hovered ?? selected) && enabled.includes(item.kind),
   );
+  const activeFeature = visible.find((item) => item.id === selected);
+  const helixCenter = helixPosition ??
+    (activeFeature ? Math.floor((Math.max(start, activeFeature.start) + Math.min(end, activeFeature.end) - 1) / 2) : start);
+  const showHelix = source.molecule !== "RNA" && helixOpen && length > 0;
   const counts = features.reduce(
     (values, feature) => {
       values[feature.kind] += 1;
@@ -66,6 +78,8 @@ export function SequenceViewer({
   function moveTo(offset: number) {
     setPosition(Math.min(lastStart, Math.max(0, offset)));
     setHovered(null);
+    setHelixPosition(null);
+    setHelixBase(null);
   }
 
   function changeZoom(value: number) {
@@ -78,6 +92,8 @@ export function SequenceViewer({
       ),
     );
     setHovered(null);
+    setHelixPosition(null);
+    setHelixBase(null);
     setZoom(value);
   }
 
@@ -92,6 +108,15 @@ export function SequenceViewer({
 
   function select(feature: SequenceFeature) {
     setSelected(feature.id);
+    setHovered(null);
+    setHelixPosition(null);
+    setHelixBase(null);
+  }
+
+  function pickHelixBase(position: number, feature?: SequenceFeature, center = helixCenter) {
+    setHelixPosition(center);
+    setHelixBase(position);
+    setSelected(feature?.id ?? null);
     setHovered(null);
   }
 
@@ -113,19 +138,33 @@ export function SequenceViewer({
                 ` · ${referenceSpan(source, start, end)} (${source.reference.strand})`}
             </p>
           </div>
-          <label className="results-view-size">
-            每屏长度
-            <select
-              value={zoom}
-              onChange={(event) => changeZoom(Number(event.target.value))}
-            >
-              {zoomLevels.map((level) => (
-                <option key={level} value={level}>
-                  {level} nt
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="results-view-size">
+            <label className="results-view-size">
+              每屏长度
+              <select
+                value={zoom}
+                onChange={(event) => changeZoom(Number(event.target.value))}
+              >
+                {zoomLevels.map((level) => (
+                  <option key={level} value={level}>
+                    {level} nt
+                  </option>
+                ))}
+              </select>
+            </label>
+            {source.molecule !== "RNA" && length > 0 && (
+              <button type="button" className="button button-secondary result-helix-toggle"
+                aria-expanded={showHelix} aria-controls={showHelix ? "results-helix" : undefined}
+                onClick={() => {
+                  setHelixOpen((current) => !current);
+                  setHelixBase(null);
+                  setHelixPosition(null);
+                }}>
+                <Dna size={16} aria-hidden="true" />
+                {showHelix ? "收起 3D 双螺旋" : "3D 双螺旋"}
+              </button>
+            )}
+          </div>
         </div>
         <div className="results-view-nav">
           <div className="results-pager" aria-label="分段导航">
@@ -199,6 +238,12 @@ export function SequenceViewer({
             ))}
           </div>
         </fieldset>
+        {showHelix && (
+          <SequenceHelix source={source} start={start} end={end} center={helixCenter}
+            features={visible} selected={activeFeature} picked={helixBase}
+            onCenter={(offset) => pickHelixBase(offset, undefined, offset)}
+            onPick={pickHelixBase} />
+        )}
         <SequenceTracks
           start={start}
           end={end}
@@ -206,15 +251,29 @@ export function SequenceViewer({
           features={visible}
           enabled={enabled}
           activeId={selected}
+          cursor={showHelix ? helixBase : null}
           onHover={(item) => setHovered(item?.id ?? null)}
           onSelect={select}
-        />
+        >
+          <WindowCompositionTracks
+            source={source}
+            start={start}
+            end={end}
+            selected={compositionWindow}
+            onSelect={(window) => {
+              setCompositionWindow(window);
+              if (window) moveTo(window.start);
+            }}
+          />
+        </SequenceTracks>
         <SequenceBases
           sequence={source.sequence}
           start={start}
           end={end}
           features={visible}
           focus={focus}
+          windowRange={compositionWindow}
+          cursor={showHelix ? helixBase : null}
         />
         <p className="secondary-text text-sm">
           {source.type === "reference"

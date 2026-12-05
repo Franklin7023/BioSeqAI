@@ -15,6 +15,7 @@ from app.api.promoters import create_promoter_router
 from app.api.schemas import ErrorDetail, ErrorResponse
 from app.api.sequences import create_sequence_router
 from app.api.splicing import create_splice_router
+from app.api.toolkit import create_toolkit_router
 from app.sequences.analysis import SequenceInputError
 from app.settings import WORKSPACE, Settings
 from app.web import mount_frontend
@@ -97,6 +98,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_sequence_router(config), prefix="/api/v1")
     app.include_router(create_promoter_router(config), prefix="/api/v1")
     app.include_router(create_splice_router(config), prefix="/api/v1")
+    app.include_router(create_toolkit_router(config), prefix="/api/v1")
     if config.frontend_dist_dir is not None:
         mount_frontend(app, WORKSPACE / config.frontend_dist_dir)
     return app

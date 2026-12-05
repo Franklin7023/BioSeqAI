@@ -1,17 +1,21 @@
 # BioSeqAI
 DNA/RNA Sequence Analysis and Functional Prediction Platform
 
-BioSeqAI 是面向 DNA / RNA 序列的科研分析工作台。当前版本支持粘贴序列、批量导入 FASTA、逐条校验、基础统计、ORF 识别，以及人类 GRCh38 启动子窗口分类和剪接位点预测。
+BioSeqAI 是面向 DNA / RNA 序列的科研分析工作台。V1.1 支持粘贴序列、批量导入 FASTA、逐条校验、基础统计、ORF 识别、序列工具箱，以及人类 GRCh38 启动子窗口分类和剪接位点预测。
 
 | 功能 | 运行条件 |
 | --- | --- |
-| FASTA 导入、序列校验、基础统计、ORF、序列可视化 | 基础前后端环境 |
+| FASTA 导入、序列校验、基础统计、ORF、序列可视化、序列工具箱 | 基础前后端环境 |
 | GENA-LM 启动子窗口分类 | [可选权重、参考数据和安装步骤](docs/promoter.md) |
 | OpenSpliceAI 供体与受体预测 | [可选权重、参考数据和安装步骤](docs/splicing.md) |
 
 <img src="docs/screenshots/sequence-analysis.jpg" alt="BioSeqAI 实际运行的序列分析工作台" width="950">
 
-[统一序列轨道截图](docs/screenshots/feature-browser.jpg) · [测试报告](docs/stage-8-testing.md) · [部署说明](docs/deployment.md)
+[V1.1 更新说明](CHANGELOG.md) · [V1.1 测试报告](docs/v1.1-testing.md) · [部署说明](docs/deployment.md)
+
+| 序列工具箱 | 统一序列轨道 | 3D DNA 双螺旋 |
+| --- | --- | --- |
+| [反向互补实拍](docs/screenshots/toolkit.jpg) | [ORF 和滑窗轨道实拍](docs/screenshots/feature-browser.jpg) | [3D 与 ORF 联动实拍](docs/screenshots/dna-helix.jpg) |
 
 ## 环境要求
 
@@ -30,6 +34,8 @@ python -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
 npm.cmd --prefix frontend ci
 ```
+
+依赖安装完成后，Windows 可双击 [start.bat](start.bat) 启动后端与前端，并打开工作台。脚本使用前端 5174 和后端 8001，两个端口需可用。也可以按下面的命令分别启动。
 
 在第一个终端启动 FastAPI。
 
@@ -74,15 +80,29 @@ npm.cmd --prefix frontend run dev
 
 ## ORF 识别
 
-导入序列并确认类型后，在「功能识别」中选择记录，再点击「开始识别 ORF」。DNA 扫描正反各三框，RNA 扫描三个正向框。结果按核苷酸长度降序排列，相同长度按原序列起点、阅读框排序。
+在「功能识别 → ORF 识别」可直接粘贴单条 DNA、RNA 或单条 FASTA。留空时分析当前导入记录。点击「开始识别 ORF」后可从结果跳转到序列视图。DNA 扫描正反各三框，RNA 扫描三个正向框。结果按核苷酸长度降序排列，相同长度按原序列起点、阅读框排序。
 
 - 使用标准遗传密码。DNA 的起始密码子为 `ATG`，终止密码子为 `TAA`、`TAG`、`TGA`，RNA 使用对应的 `AUG`、`UAA`、`UAG`、`UGA`。
-- 同一阅读框内，每个明确起始密码子与其后的第一个明确终止密码子配对。多个起始点可以共用同一个终止点。可能是终止密码子的歧义密码子会中断当前候选。其余歧义密码子若能唯一翻译就输出该氨基酸，否则输出 `X`。
+- 同一阅读框内，每个明确起始密码子与其后的第一个明确终止密码子配对。多个起始点可以共用同一个终止点。可能是终止密码子的歧义密码子会中断当前候选。其余歧义密码子由 Biopython 按标准密码表翻译，可出现 `X` 或 `B`、`Z`、`J` 等歧义氨基酸代码。
 - 表格使用原序列的 1 基闭区间。起始列是区间左端，负链从较大坐标向较小坐标读取。长度包含终止密码子，氨基酸序列省略终止符。ORF 代表潜在编码区。
+
+## 序列工具箱
+
+打开侧边栏的「序列工具箱」，选择工具并粘贴一条不带 FASTA 标题的 5′→3′ 序列。默认自动识别 DNA 或 RNA，序列同时缺少 `T` 和 `U` 时请手动选择类型。三个工具均可在基础前后端环境中运行，默认每条序列上限为 100,000 nt。
+
+| 工具 | 用法与核对示例 |
+| --- | --- |
+| 反向互补 | 输入 DNA `ATGC`，得到 3′→5′ 互补序列 `TACG` 和 5′→3′ 反向互补序列 `GCAT`。保留 IUPAC 模糊碱基的互补关系。 |
+| 转录与翻译 | 输入编码链 `ATGGCTTTTTAA` 或模板链 `TTAAAAAGCCAT`，选 Frame 1，均得到 RNA `AUGGCUUUUUAA` 和氨基酸序列 `MAF*`。也可直接输入 RNA。 |
+| 密码子统计 | 输入 RNA `AUGGCNAUGUAANN`，选 Frame 1。有效密码子有 3 个，`AUG` 出现 2 次（66.67%），`UAA` 出现 1 次（33.33%）。`GCN` 和末尾 `NN` 分别报告。 |
+
+翻译使用标准遗传密码表，从所选阅读框起逐组转换完整密码子。标记 `AUG` 为可能的起始，`*` 表示终止，`X` 表示无法确定的氨基酸。结果保留终止后的完整密码子，可用于查看任意阅读框的翻译片段。明细位置按 RNA 的 5′ 端起始计算，第一个碱基为 1。
+
+密码子统计以有效的完整密码子为分母，包含终止密码子，整张表可复制为 TSV。若没有有效密码子，频率显示为「—」。其他工具可复制生成的序列。浏览器剪贴板访问依赖 localhost 或 HTTPS 等安全上下文。
 
 ## DNA 启动子识别
 
-在「功能识别」中选择「DNA 启动子识别」。本地配置权重和参考序列后，可以用 GENA-LM 对人类 GRCh38 的 300 bp 窗口做分类。页面显示候选窗口坐标、链向、参考 DNA 和模型分数。安装方式、数据许可与实测记录见 [启动子模型说明](docs/promoter.md)。
+在「功能识别 → DNA 启动子识别」可直接粘贴 300 bp DNA，并填写对应的人类 GRCh38 染色体、起始位置和链向。页面核对输入长度与碱基，后端核对参考序列后使用 GENA-LM 进行窗口分类。输入框留空时按坐标读取本地参考序列。安装方式、数据许可与实测记录见 [启动子模型说明](docs/promoter.md)。
 
 ## 剪接位点预测
 
@@ -91,6 +111,12 @@ npm.cmd --prefix frontend run dev
 ## 结果可视化
 
 导入序列或得到任一模型预测后，打开「结果可视化」，也可以从分析结果选择「在序列视图查看」。图例可筛选启动子窗口、5′ 供体、3′ 受体和 ORF。悬停、聚焦或选择标记可查看坐标、链向、模型分数或阅读框。通过每屏长度、滑块、上一段／下一段及序列位置跳转浏览长序列。
+
+序列位置轴下方显示 GC 含量和 N 占比的滑动窗口轨道。可设置窗口大小和步长，悬停查看区间、比例和模糊碱基数量，点击曲线定位并标记对应区段。GC 以明确碱基为分母，N 占比以整个窗口为分母。
+
+DNA 结果可通过「3D 双螺旋」查看当前区段中最多 36 个碱基对的理想化结构示意。点击二维轨道会在 3D 中定位对应特征。点击 3D 上的碱基或标记会同步更新原始序列、轨道和特征详情。可拖动旋转、滚轮缩放，或使用键盘方向键和片段位置滑块。
+
+<img src="docs/screenshots/dna-helix.jpg" alt="结果页中 3D DNA 双螺旋与负链 ORF 标记联动" width="950">
 
 参考窗口按染色体、坐标和重叠序列对齐。负链按所选链的 5′ → 3′ 方向显示，详情同时给出 1 基序列位置和基因组位置。仅有部分落在当前序列的特征保留完整基因组坐标。导入的普通 FASTA 按自身序列坐标浏览。ORF 使用原有分页接口，可按需载入更多标记。本页与分析页在同一浏览器会话内共享结果，刷新后需重新导入或运行分析。
 
@@ -105,6 +131,9 @@ npm.cmd --prefix frontend run dev
 | `POST /api/v1/sequences/analyze` | JSON，例如 `{"text":"ACGTTNNRY"}`。可以用 `molecule` 指定 `DNA` 或 `RNA` |
 | `POST /api/v1/sequences/analyze-fasta` | `multipart/form-data`，文件字段为 `file` |
 | `POST /api/v1/sequences/orfs` | JSON，例如 `{"sequence":"ATGGCATAA","molecule":"DNA"}`。可选 `offset`，默认 0 |
+| `POST /api/v1/toolkit/reverse-complement` | JSON，例如 `{"sequence":"ATGC","molecule":"DNA"}`。可省略 `molecule` 以自动识别 |
+| `POST /api/v1/toolkit/translate` | JSON，例如 `{"sequence":"TTAAAAAGCCAT","strand":"template","frame":1}`。可选 `molecule`、`offset`，每页最多 100 条密码子明细 |
+| `POST /api/v1/toolkit/codon-usage` | JSON，例如 `{"sequence":"AUGGCNAUGUAANN","frame":1}`。可选 `molecule`。频率使用 0 到 1 的比例，分母为 0 时返回 `null` |
 | `GET /api/v1/promoters/status` | 返回本地模型与参考数据的配置情况 |
 | `POST /api/v1/promoters/predict` | JSON，例如 `{"chromosome":"chr22","start":16821625,"strand":"-"}`。可选 `sequence`，用于核对参考序列 |
 | `GET /api/v1/splicing/status` | 返回剪接模型状态和已配置染色体 |
@@ -116,11 +145,13 @@ ORF 接口返回 `offset`、`limit`、`total` 及本页 `orfs`，每页最多 25
 
 ## 源码与测试
 
-六项功能的联调、浏览器兼容性、修复记录和长序列耗时见[阶段 8 测试报告](docs/stage-8-testing.md)。
+V1.1 的工具箱与原有功能回归结果见 [V1.1 测试报告](docs/v1.1-testing.md)。初版的联调、浏览器兼容性与长序列耗时见 [阶段 8 测试报告](docs/stage-8-testing.md)。
 
 - `frontend/src/pages` 包含页面，`components` 包含导航和共用组件，`api` 负责 HTTP 请求与响应读取。
 - `frontend/src/styles/theme.css` 集中管理主题颜色、字体、圆角与阴影，`app.css` 管理布局和基础组件样式。
 - `frontend/src/features/sequence-analysis` 包含校验记录列表和统计组件。
+- `frontend/src/features/toolkit` 包含工具箱表单、翻译明细和密码子统计图表。
+- `frontend/src/features/results` 包含统一序列轨道、局部组成曲线、3D 双螺旋及坐标联动。
 - `backend/app/api` 包含 REST 路由和响应模型，`backend/app/sequences` 包含序列解析、校验和统计，`backend/tests` 包含算法和接口测试。
 
 ```powershell
@@ -134,6 +165,6 @@ npm.cmd --prefix frontend run build
 
 ## 部署与许可
 
-可在 [Docker 或 Render](docs/deployment.md) 部署前端和 API。基础镜像运行序列分析、ORF 和序列可视化，两个模型需要按各自文档配置。
+可在 [Docker 或 Render](docs/deployment.md) 部署前端和 API。基础镜像可运行序列分析、ORF、工具箱和结果可视化，两个模型需要按各自文档配置。
 
 项目原创源码使用 [MIT License](LICENSE)。第三方组件、可选模型权重与参考数据的条款见 [第三方声明](docs/third-party.md)。

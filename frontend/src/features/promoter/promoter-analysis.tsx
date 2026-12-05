@@ -84,10 +84,19 @@ export function PromoterAnalysis({
     Boolean(chromosome);
   const importable =
     record?.molecule === "DNA" && record.sequence.length === 300;
+  const normalized = sequence.replace(/[ \t\r\n]/g, "");
 
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canPredict || activeRequest.current) return;
+    if (normalized.length && !/^[ACGTacgt]+$/.test(normalized)) {
+      setError("启动子输入仅接受 A、C、G、T，空格和换行可忽略。");
+      return;
+    }
+    if (normalized.length && normalized.length !== 300) {
+      setError(`请粘贴 300 bp DNA，当前为 ${normalized.length} bp。`);
+      return;
+    }
     const startOneBased = Number(start);
     if (!Number.isInteger(startOneBased) || startOneBased < 1) {
       setError("请输入正整数起始坐标。");
@@ -105,7 +114,7 @@ export function PromoterAnalysis({
           chromosome,
           start: startOneBased - 1,
           strand,
-          sequence: sequence.trim() || undefined,
+          sequence: normalized.toUpperCase() || undefined,
         },
         controller.signal,
       );
@@ -170,6 +179,45 @@ export function PromoterAnalysis({
           )}
         </div>
         <form className="grid gap-3" onSubmit={(event) => void run(event)}>
+          <div className="grid gap-2">
+            <label htmlFor="promoter-input" className="font-semibold">
+              直接输入 DNA 序列
+            </label>
+            <textarea
+              id="promoter-input"
+              className="promoter-input"
+              rows={4}
+              maxLength={2048}
+              spellCheck={false}
+              value={sequence}
+              disabled={busy}
+              aria-describedby="promoter-input-help"
+              onChange={(event) => {
+                setSequence(event.target.value);
+                setError("");
+                setResult(null);
+              }}
+              placeholder="粘贴所选链的 300 bp DNA"
+            />
+            <p id="promoter-input-help" className="secondary-text text-sm">
+              {normalized.length} / 300 bp。输入须与下方 GRCh38 坐标及链向一致。
+              留空时从本地参考基因组读取。
+            </p>
+            {importable && (
+              <button
+                type="button"
+                className="button button-secondary"
+                disabled={busy}
+                onClick={() => {
+                  setSequence(record.sequence);
+                  setError("");
+                  setResult(null);
+                }}
+              >
+                使用已导入的 DNA
+              </button>
+            )}
+          </div>
           <fieldset disabled={busy || !canPredict} className="promoter-fields">
             <label>
               染色体
@@ -210,26 +258,6 @@ export function PromoterAnalysis({
                 <option value="-">− 负链</option>
               </select>
             </label>
-            <label className="promoter-input">
-              参考 DNA（可选）
-              <textarea
-                rows={4}
-                maxLength={2048}
-                spellCheck={false}
-                value={sequence}
-                onChange={(event) => setSequence(event.target.value)}
-                placeholder="留空时从本地参考基因组读取。粘贴时填写所选链的 300 bp 序列。"
-              />
-            </label>
-            {importable && (
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={() => setSequence(record.sequence)}
-              >
-                使用已导入的 DNA
-              </button>
-            )}
           </fieldset>
           <button
             type="submit"

@@ -23,6 +23,14 @@ async (page) => {
   await page.getByText("后端已连接", { exact: true }).waitFor();
   await clickNav("结果可视化");
   await page.getByRole("heading", { name: "尚无可浏览的序列" }).waitFor();
+  await clickNav("功能识别");
+  const directOrf = page.getByRole("textbox", { name: "DNA / RNA 序列" });
+  await directOrf.fill("AUG GCU\nUAA");
+  await page.getByRole("button", { name: "开始识别 ORF" }).click();
+  await page.getByRole("region", { name: "ORF 结果表格" })
+    .getByRole("cell", { name: "MA", exact: true }).waitFor();
+  await page.getByRole("link", { name: "在序列视图查看" }).click();
+  await page.getByRole("button", { name: "ORF · 1–9 · + 链", exact: true }).waitFor();
   await clickNav("序列分析");
   await page.getByRole("button", { name: "开始分析" }).click();
   await page
@@ -74,11 +82,23 @@ async (page) => {
   await page
     .getByRole("spinbutton", { name: "起始位置（1 基）" })
     .fill("290001");
+  const promoterInput = page.getByRole("textbox", { name: "直接输入 DNA 序列" });
+  await promoterInput.fill("ACGT");
   await page.getByRole("button", { name: "预测启动子" }).click();
+  await page.getByRole("alert").filter({ hasText: /当前为 4 bp/ }).waitFor();
+  await promoterInput.fill("");
+  const promoterResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/v1/promoters/predict") && response.ok());
+  await page.getByRole("button", { name: "预测启动子" }).click();
+  const { data: reference } = await (await promoterResponse).json();
   await page
     .getByRole("region", { name: "窗口分类结果" })
     .getByText(/启动子候选窗口 ·/)
     .waitFor();
+  await promoterInput.fill(reference.sequence.toLowerCase().match(/.{1,60}/g).join("\n"));
+  await page.getByRole("button", { name: "预测启动子" }).click();
+  await page.getByRole("region", { name: "窗口分类结果" })
+    .getByText(/启动子候选窗口 ·/).waitFor();
 
   await methods.getByRole("link", { name: "剪接位点预测" }).click();
   await current.selectOption("2");
@@ -156,5 +176,5 @@ async (page) => {
   );
   await confirmNoOverflow(960);
   check(pageErrors.length === 0, pageErrors.join("\n"));
-  console.log(`Stage 8 passed on ${page.context().browser().version()}`);
+  return `Core workflow smoke passed on ${page.context().browser().version()}.`;
 }
